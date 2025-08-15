@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <title>Akermansex Team</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            background: #111 url('background.jpg') no-repeat center/cover;
+            color: white;
+        }
+        header {
+            backdrop-filter: blur(8px);
+            background-color: rgba(0,0,0,0.4);
+            padding: 20px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+        }
+        h1 { margin: 0; }
+        .card {
+            background: rgba(255,255,255,0.1);
+            margin: 20px;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            margin: 10px 5px 0;
+            border-radius: 30px;
+            background: #0a84ff;
+            color: #fff;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            background: gray;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>Akermansex Team</h1>
+    <p>Лучшие сборки у нас!</p>
+</header>
+
+<div id="content">
+    <p>Загрузка...</p>
+</div>
+
+<!-- Telegram Login -->
+<script async src="https://telegram.org/js/telegram-widget.js?21"
+    data-telegram-login="USERNAME_ТВОЕГО_БОТА"
+    data-size="large"
+    data-onauth="onTelegramAuth"
+    data-request-access="write">
+</script>
+
+<script>
+async function onTelegramAuth(user) {
+    console.log(user); // тут есть id, username
+    const payload = {
+        user_id: user.id,
+        action: "check_subscription"
+    };
+
+    let res = await fetch("http://ТВОЙ_СЕРВЕР:8000/api", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(payload)
+    });
+
+    let data = await res.json();
+
+    const container = document.getElementById('content');
+    container.innerHTML = '';
+
+    if (data.subscribed) {
+        container.innerHTML = `<div class="card">
+            <h3>Доступ открыт ✅</h3>
+            <a href="file.zip" class="btn">Скачать</a>
+        </div>`;
+    } else {
+        let links = data.missing_channels.map(ch =>
+            `<a class="btn btn-secondary" href="https://t.me/${ch.replace('@','')}" target="_blank">Подписаться ${ch}</a>`
+        ).join('<br>');
+        container.innerHTML = `<div class="card">
+            <h3>Подпишитесь на каналы</h3>
+            ${links}
+            <br><button class="btn" onclick="onTelegramAuth(user)">Проверить снова</button>
+        </div>`;
+    }
+}
+</script>
+
+</body>
+</html>
